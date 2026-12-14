@@ -10,7 +10,7 @@
 
     // Базовый URL для фотографий. Фото лежат на живом сайте QR Menu.
     // При необходимости меняется только здесь.
-    var PHOTO_BASE = 'https://urunoviskandar47-jpg.github.io/vanilla-pages/photos/';
+    var PHOTO_BASE = 'https://urunoviskandar47-jpg.github.io/vanilla-pages/';
 
     var DEFAULT_SEED = global.VANILLA_SEED || { version: 1, columns: [], categories: [] };
 
