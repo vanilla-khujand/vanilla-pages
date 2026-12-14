@@ -1,0 +1,222 @@
+﻿/* =========================================================================
+   VANILLA CHAT — встроенный мессенджер по заказам
+   Премиальный минимализм: матовый тёмно-зелёный + беж/молочный
+   ========================================================================= */
+
+#view-chat{display:none}
+#view-chat.active{
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  inset:0;
+  z-index:60;
+  background:var(--ivory);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+body.chat-open{overflow:hidden}
+
+/* ---------- Шапка чата ---------- */
+.chat-page-head{
+  flex:0 0 auto;
+  padding:14px 16px 10px;
+  background:rgba(251,248,241,.94);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.chat-head{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.chat-head h2{
+  font-size:19px;font-weight:600;color:var(--green-deep);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.chat-status-pill{
+  display:inline-flex;align-items:center;flex:0 0 auto;
+  padding:5px 9px;border-radius:6px;
+  font-size:11px;font-weight:600;letter-spacing:.03em;line-height:1;
+  background:var(--green-soft);color:var(--green);
+  white-space:nowrap;
+}
+.chat-status-pill[data-status="cooking"],
+.chat-status-pill[data-status="delivering"]{background:var(--gold-soft);color:var(--gold-2)}
+.chat-status-pill[data-status="done"],
+.chat-status-pill[data-status="approved"]{background:var(--ok-soft);color:var(--ok)}
+.chat-status-pill[data-status="canceled"]{background:var(--danger-soft);color:var(--danger)}
+
+/* ---------- Каркас ---------- */
+.chat-frame{
+  flex:1;min-height:0;
+  display:flex;flex-direction:column;
+}
+
+.chat-loading{
+  padding:18px 16px;text-align:center;
+  color:var(--muted);font-size:13.5px;
+}
+
+.chat-messages{
+  flex:1;min-height:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding:14px 14px 10px;
+  display:flex;flex-direction:column;gap:8px;
+}
+
+.chat-empty{
+  margin:auto;text-align:center;color:var(--muted-2);
+  font-size:13.5px;line-height:1.55;padding:20px;
+}
+.chat-empty b{display:block;color:var(--green);font-weight:600;font-size:14.5px;margin-bottom:4px}
+
+/* ---------- Пузыри сообщений ---------- */
+.msg{
+  max-width:82%;
+  display:flex;flex-direction:column;
+  animation:msgIn .28s cubic-bezier(.22,1,.36,1);
+}
+@keyframes msgIn{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:none}
+}
+.msg.staff{align-self:flex-start;align-items:flex-start}
+.msg.customer{align-self:flex-end;align-items:flex-end}
+
+.msg-bubble{
+  padding:9px 12px;border-radius:14px;
+  font-size:14.5px;line-height:1.42;
+  overflow-wrap:anywhere;word-break:break-word;
+}
+.msg.staff .msg-bubble{
+  background:var(--white);color:var(--espresso);
+  border:1px solid var(--line);border-bottom-left-radius:5px;
+}
+.msg.customer .msg-bubble{
+  background:var(--green);color:var(--ivory);
+  border-bottom-right-radius:5px;
+}
+
+.msg-media{
+  display:block;max-width:230px;max-height:260px;
+  border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);background:var(--white);
+  cursor:pointer;
+}
+.msg-media img{width:100%;height:auto;display:block}
+
+/* Голосовое */
+.msg-voice{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:9px 12px;border-radius:14px;cursor:pointer;
+  min-width:150px;
+  border:1px solid var(--line);background:var(--white);color:var(--green);
+}
+.msg.customer .msg-voice{
+  background:var(--green);color:var(--ivory);border-color:var(--green);
+}
+.msg-voice .vw-play{
+  width:30px;height:30px;border-radius:50%;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--green);color:var(--ivory);
+}
+.msg.customer .msg-voice .vw-play{background:var(--ivory);color:var(--green)}
+.msg-voice .vw-play svg{width:14px;height:14px}
+.msg-voice .vw-meta{display:flex;flex-direction:column;min-width:0}
+.msg-voice .vw-dur{font-size:12px;font-weight:600;color:inherit;opacity:.85}
+.msg-voice .vw-hint{font-size:10.5px;color:inherit;opacity:.6}
+.msg-voice.playing .vw-play{animation:pulse 1s ease infinite}
+@keyframes pulse{50%{opacity:.55}}
+
+/* Мета + статус */
+.msg-meta{
+  display:flex;align-items:center;gap:5px;
+  margin-top:3px;padding:0 3px;
+  font-size:10.5px;color:var(--muted-2);
+}
+.msg.customer .msg-meta{color:var(--muted-2)}
+.msg-state{display:inline-flex;align-items:center;gap:3px}
+.msg-state.pending{color:var(--muted-2)}
+.msg-state.error{color:var(--danger);font-weight:600}
+.msg-state.read{color:var(--ok)}
+.msg-state svg{width:12px;height:12px}
+
+/* Отправленное фото/голосовое в customer-пузыре */
+.msg.customer .msg-bubble .msg-media{border-color:transparent}
+
+/* ---------- Композер ---------- */
+.chat-composer{
+  flex:0 0 auto;
+  display:flex;align-items:flex-end;gap:8px;
+  padding:10px 12px;
+  background:rgba(251,248,241,.96);
+  border-top:1px solid var(--line);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.chat-tool{
+  width:42px;height:42px;border-radius:11px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--green-deep);background:var(--white);
+  border:1px solid var(--line);
+  transition:background .15s ease,color .15s ease;
+}
+.chat-tool svg{width:21px;height:21px}
+.chat-tool:active{background:var(--green-soft)}
+.chat-tool.recording{background:var(--danger);color:var(--ivory);border-color:var(--danger)}
+
+#chat-input{
+  flex:1;min-height:42px;max-height:120px;
+  resize:none;border:1px solid var(--line);border-radius:11px;
+  padding:11px 13px;background:var(--white);color:var(--espresso);
+  font-size:14.5px;line-height:1.4;outline:none;
+}
+#chat-input:focus{border-color:var(--gold)}
+.chat-send{
+  width:42px;height:42px;border-radius:11px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--green);color:var(--ivory);
+  transition:background .15s ease,opacity .15s ease;
+}
+.chat-send:disabled{opacity:.38}
+.chat-send svg{width:19px;height:19px}
+.chat-send:active{background:var(--green-deep)}
+
+/* ---------- Панель записи голоса ---------- */
+.chat-recorder{
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;
+  background:var(--green-deep);color:var(--ivory);
+}
+.rec-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--danger);flex:0 0 auto;
+  animation:blink 1s ease infinite;
+}
+@keyframes blink{50%{opacity:.3}}
+.rec-time{
+  font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;
+}
+.rec-hint{flex:1;font-size:12.5px;opacity:.8}
+.chat-rec-cancel{
+  padding:8px 12px;border-radius:8px;flex:0 0 auto;
+  background:rgba(255,255,255,.12);color:var(--ivory);
+  font-size:12.5px;font-weight:600;
+}
+.chat-rec-cancel:active{background:rgba(255,255,255,.22)}
+
+/* ---------- Полноэкранное фото ---------- */
+.chat-photo-overlay{
+  position:fixed;inset:0;z-index:400;
+  background:rgba(16,55,41,.96);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+.chat-photo-overlay img{
+  max-width:100%;max-height:100%;border-radius:10px;
+  object-fit:contain;
+}
+.chat-photo-overlay .cp-close{
+  position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.14);color:#fff;font-size:18px;
+}

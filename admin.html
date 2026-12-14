@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F6F1E7">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Vanilla Admin — Панель управления</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://zdmhbgysfnoexejxrnhx.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://zdmhbgysfnoexejxrnhx.supabase.co">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=35">
+<script>
+/* Убираем инжектируемый Netlify-бейдж "Powered by Netlify" / HUD (бесплатный тариф) */
+(function(){
+  function kill(n){
+    if(!n||n.nodeType!==1)return;
+    var t=n.tagName;
+    if(t==='SCRIPT'&&n.hasAttribute&&n.hasAttribute('data-nf-variant')){n.remove();return;}
+    if(t==='IFRAME'&&(n.id==='nl-badge-frame'||n.id==='nl-hud-frame'))n.remove();
+  }
+  if(window.MutationObserver){
+    var mo=new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){
+        var a=muts[i].addedNodes;
+        if(!a)continue;
+        for(var j=0;j<a.length;j++)kill(a[j]);
+      }
+    });
+    mo.observe(document.documentElement,{childList:true,subtree:true});
+  }
+  function sweep(){
+    var s=document.querySelector('script[data-nf-variant]');
+    if(s)s.remove();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sweep);
+  else sweep();
+})();
+</script>
+</head>
+<body>
+
+<!-- Netlify HUD guard -->
+<div id="nl-badge-frame" hidden></div>
+<div id="nl-hud-frame" hidden></div>
+
+<div class="admin-app" id="app" hidden>
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">V</span>
+      <span class="brand-text"><b>VANILLA</b><i>Admin</i></span>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" type="button" data-section="orders">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+        </span>
+        <span>Заказы</span>
+        <span class="badge" id="orders-count">0</span>
+      </button>
+      <button class="nav-item" type="button" data-section="messages">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>
+        </span>
+        <span>Сообщения</span>
+        <span class="badge" id="messages-count">0</span>
+      </button>
+      <button class="nav-item" type="button" data-section="menu">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M4 9h16"/><path d="M9 9v12"/><path d="M4 15h5"/></svg>
+        </span>
+        <span>Меню</span>
+        <span class="badge" id="menu-new-count">0</span>
+      </button>
+      <button class="nav-item" type="button" data-section="banks">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3z"/><path d="M3 13h18"/><path d="M6 13v4"/><path d="M10 13v4"/><path d="M14 13v4"/><path d="M18 13v4"/><path d="M3 9l9-6 9 6"/></svg>
+        </span>
+        <span>Банки</span>
+      </button>
+      <button class="nav-item" type="button" data-section="customers">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span>Клиенты</span>
+        <span class="badge" id="customers-count">0</span>
+      </button>
+      <button class="nav-item" type="button" data-section="reviews">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </span>
+        <span>Отзывы</span>
+        <span class="badge" id="reviews-count">0</span>
+      </button>
+      <button class="nav-item" type="button" data-section="banners">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v6H4z"/><path d="M4 14h10v6H4z"/><path d="M18 14h2l-1-2h-1z"/></svg>
+        </span>
+        <span>Баннеры</span>
+        <span class="badge" id="banners-count">0</span>
+      </button>
+      <button class="nav-item" type="button" data-section="campaigns">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>
+        </span>
+        <span>Рассылки</span>
+        <span class="badge" id="campaigns-count">0</span>
+      </button>
+      <button class="nav-item" type="button" data-section="analytics">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-6"/><path d="M22 20H2"/></svg>
+        </span>
+        <span>Аналитика</span>
+      </button>
+      <button class="nav-item" type="button" data-section="discount">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h.01"/><path d="M7 3h5.6a2 2 0 0 1 1.4.6l7 7a2 2 0 0 1 0 2.8l-5.6 5.6a2 2 0 0 1-2.8 0l-7-7A2 2 0 0 1 5 10.6V7a4 4 0 0 1 4-4z"/><circle cx="9.5" cy="9.5" r="1.5"/></svg>
+        </span>
+        <span>Скидки</span>
+      </button>
+      <button class="nav-item" type="button" data-section="dessert-showcase">
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </span>
+        <span>Витрина десертов</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="admin-chip">
+        <span class="admin-avatar" id="admin-avatar">V</span>
+        <span class="admin-meta">
+          <b id="admin-name">Владелец</b>
+          <i id="admin-role">Администратор</i>
+        </span>
+      </div>
+      <button class="btn-exit" id="btn-exit" type="button" aria-label="Выйти из админки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        <span>Выйти из админки</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn-back" id="btn-back" type="button" title="Назад" aria-label="Назад">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Назад</span>
+        </button>
+        <div class="topbar-titles">
+          <h1 id="page-title">Заказы</h1>
+          <p id="page-subtitle">Управление заказами и статусами приготовления</p>
+        </div>
+      </div>
+      <button class="btn-refresh" id="btn-refresh" type="button">Обновить</button>
+    </header>
+
+    <!-- Orders -->
+    <section class="section active" id="section-orders">
+      <div class="orders-stats" id="orders-stats"></div>
+      <div class="filters" id="filters"></div>
+      <div class="orders" id="orders-list"></div>
+    </section>
+
+    <!-- Banks -->
+    <section class="section" id="section-banks">
+      <div class="section-head">
+        <p>Банки, реквизиты и инструкции для оплаты переводом. Клиенты видят только активные банки.</p>
+        <button class="btn-gold" id="btn-add-bank" type="button">+ Добавить банк</button>
+      </div>
+      <div class="banks" id="banks-list"></div>
+    </section>
+
+    <!-- Customers -->
+    <section class="section" id="section-customers">
+      <div class="cust-bar">
+        <div class="cust-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="cust-search" type="search" placeholder="Поиск по имени или телефону" autocomplete="off">
+        </div>
+        <select id="cust-sort" class="cust-select">
+          <option value="registered_desc">Сначала новые</option>
+          <option value="orders_desc">По количеству заказов</option>
+          <option value="spent_desc">По сумме покупок</option>
+          <option value="last_desc">По последнему заказу</option>
+          <option value="registered_asc">По дате регистрации (старые)</option>
+        </select>
+      </div>
+      <div class="filters" id="cust-filters"></div>
+      <div class="cust-bar">
+        <label class="cust-label">Регистрация
+          <select id="cust-reg" class="cust-select">
+            <option value="any">За всё время</option>
+            <option value="7">За 7 дней</option>
+            <option value="30">За 30 дней</option>
+            <option value="90">За 90 дней</option>
+          </select>
+        </label>
+        <label class="cust-label">Последний заказ
+          <select id="cust-last" class="cust-select">
+            <option value="any">Любое время</option>
+            <option value="7">За 7 дней</option>
+            <option value="30">За 30 дней</option>
+            <option value="old">Более 30 дней (неактивные)</option>
+          </select>
+        </label>
+      </div>
+      <div class="customers" id="customers-list"></div>
+    </section>
+
+    <!-- Reviews -->
+    <section class="section" id="section-reviews">
+      <div class="reviews-stats" id="reviews-stats"></div>
+      <div class="filters" id="review-filters"></div>
+      <div class="reviews" id="reviews-list"></div>
+    </section>
+
+    <!-- Menu / NEW -->
+    <section class="section" id="section-menu">
+      <div class="section-head">
+        <p>Управление блюдами, категориями и статусом «Новинка». Изменения сразу сохраняются в меню Mini App.</p>
+        <div class="section-head-actions">
+          <button class="btn-ghost" id="btn-add-category" type="button">+ Категория</button>
+          <button class="btn-gold" id="btn-add-dish" type="button">+ Добавить блюдо</button>
+        </div>
+      </div>
+      <div class="menu-stats" id="menu-stats"></div>
+      <div class="menu-bar">
+        <div class="cust-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="menu-search" type="search" placeholder="Поиск блюда по названию" autocomplete="off">
+        </div>
+      </div>
+      <div class="filters" id="menu-filters"></div>
+      <div class="menu-dishes" id="menu-dishes"></div>
+    </section>
+
+    <!-- Banners / promos -->
+    <section class="section" id="section-banners">
+      <div class="section-head">
+        <p>Рекламные баннеры и акции на главной Mini App. Показываются только активные в окне дат показа.</p>
+        <button class="btn-gold" id="btn-add-banner" type="button">+ Добавить баннер</button>
+      </div>
+      <div class="banner-stats" id="banner-stats"></div>
+      <div class="banners-admin" id="banners-list"></div>
+    </section>
+
+    <!-- Campaigns / auto messaging -->
+    <section class="section" id="section-campaigns">
+      <div class="section-head">
+        <p>Цепочка сообщений «возвращение клиента» в Telegram. Срок считается от последнего завершённого заказа. Планировщик работает в 10:00 по Asia/Dushanbe (05:00 UTC).</p>
+        <div class="section-head-actions">
+          <button class="btn-ghost" id="btn-campaign-dryrun" type="button">Dry run</button>
+          <button class="btn-ghost" id="btn-campaign-test" type="button">Тест-рассылка</button>
+          <button class="btn-gold" id="btn-run-campaigns" type="button">Запустить цепочку</button>
+          <button class="btn-gold" id="btn-add-campaign" type="button">+ Кампания</button>
+        </div>
+      </div>
+      <div class="campaign-stats" id="campaign-stats"></div>
+      <div class="campaigns-admin" id="campaigns-list"></div>
+      <div class="campaign-history">
+        <h3 class="campaign-history-title">История отправок</h3>
+        <div class="campaign-history-list" id="campaign-history-list"></div>
+      </div>
+    </section>
+
+    <!-- Analytics -->
+    <section class="section" id="section-analytics">
+      <div class="section-head">
+        <p>Показатели кафе: клиенты, выручка и заказы. Отменённые заказы в продажи не входят. Выберите период или посмотрите данные за всё время.</p>
+        <div class="section-head-actions">
+          <button class="btn-gold" id="btn-ana-apply" type="button">Показать</button>
+        </div>
+      </div>
+
+      <div class="ana-filter">
+        <div class="ana-presets" id="ana-presets">
+          <button type="button" class="chip" data-ana-range="7">7 дней</button>
+          <button type="button" class="chip" data-ana-range="30">30 дней</button>
+          <button type="button" class="chip" data-ana-range="90">90 дней</button>
+          <button type="button" class="chip active" data-ana-range="all">Всё время</button>
+        </div>
+        <div class="ana-field">
+          <label for="ana-from">С</label>
+          <input type="date" id="ana-from">
+        </div>
+        <div class="ana-field">
+          <label for="ana-to">По</label>
+          <input type="date" id="ana-to">
+        </div>
+      </div>
+
+      <div class="ana-kpis" id="ana-kpis"></div>
+      <div class="ana-charts" id="ana-charts"></div>
+    </section>
+
+    <!-- Discounts / global toggle -->
+    <section class="section" id="section-discount">
+      <div class="section-head">
+        <p>Глобальная скидка для привлечения клиентов. Когда переключатель включён, скидка автоматически применяется ко всем заказам (к подсумме блюд, без учёта доставки).</p>
+      </div>
+      <div class="discount-card" id="discount-card">
+        <div class="discount-loading">Загрузка…</div>
+      </div>
+    </section>
+
+    <!-- Dessert showcase -->
+    <section class="section" id="section-dessert-showcase">
+      <div class="section-head">
+        <p>Ежедневная витрина десертов «Десерты сегодня». Загрузите до 4 фотографий витрины — клиенты сразу увидят их на главной Mini App.</p>
+      </div>
+      <div class="dsc-card" id="dsc-card">
+        <div class="discount-loading">Загрузка…</div>
+      </div>
+    </section>
+
+    <!-- Messages / Vanilla Chat -->
+    <section class="section" id="section-messages">
+      <div class="chat-admin">
+        <aside class="chat-list-panel">
+          <div class="chat-list-tools">
+            <div class="cust-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="chat-search" type="search" placeholder="Поиск по клиенту или заказу" autocomplete="off">
+            </div>
+            <div class="filters chat-filters" id="chat-filters">
+              <button class="filter-btn active" type="button" data-chat-filter="all">Все</button>
+              <button class="filter-btn" type="button" data-chat-filter="unread">Новые</button>
+              <button class="filter-btn" type="button" data-chat-filter="active">Активные</button>
+            </div>
+          </div>
+          <div class="chat-threads" id="chat-threads"></div>
+        </aside>
+
+        <section class="chat-convo">
+          <div class="chat-convo-empty" id="chat-convo-empty">
+            <div class="big">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>
+            </div>
+            <b>Выберите диалог</b>
+            <p>Здесь появится переписка по выбранному заказу.</p>
+          </div>
+
+          <div class="chat-convo-body" id="chat-convo-body" hidden>
+            <header class="chat-convo-head">
+              <div class="chat-convo-head-main">
+                <button class="chat-back" id="chat-back" type="button" aria-label="Назад к списку">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <div>
+                  <h2 class="chat-convo-title" id="chat-convo-title">Заказ</h2>
+                  <div class="chat-convo-sub" id="chat-convo-sub">—</div>
+                </div>
+              </div>
+              <div class="chat-convo-head-actions">
+                <button class="btn-ghost" id="chat-open-tg" type="button" hidden>Связаться в Telegram</button>
+                <button class="btn-ghost" id="chat-open-order" type="button">К заказу</button>
+              </div>
+            </header>
+
+            <div class="chat-convo-messages" id="chat-convo-messages"></div>
+
+            <div class="chat-admin-recorder" id="chat-admin-recorder" hidden>
+              <span class="rec-dot"></span>
+              <span class="rec-time" id="chat-admin-rec-time">0:00</span>
+              <span class="rec-hint">Запись голоса…</span>
+              <button class="rec-cancel" id="chat-admin-rec-cancel" type="button">Отмена</button>
+            </div>
+
+            <footer class="chat-convo-composer">
+              <input type="file" id="chat-admin-photo" accept="image/jpeg,image/png,image/webp" hidden>
+              <button class="chat-tool" id="chat-admin-attach" type="button" title="Прикрепить фото" aria-label="Прикрепить фото">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+              </button>
+              <button class="chat-tool" id="chat-admin-mic" type="button" title="Записать голосовое" aria-label="Записать голосовое">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+              </button>
+              <textarea id="chat-admin-input" rows="1" placeholder="Ответ клиенту…" enterkeyhint="send"></textarea>
+              <button class="chat-send-btn" id="chat-admin-send" type="button" title="Отправить" aria-label="Отправить" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+              </button>
+            </footer>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== Auth gate ===== -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <span class="gate-mark">V</span>
+    <h2>Vanilla Admin</h2>
+    <p id="gate-text">Загрузка…</p>
+    <button id="gate-retry" class="btn-gold" type="button" hidden>Повторить вход</button>
+    <div class="build-tag" id="build-tag">build 12 · 30.11.2026</div>
+  </div>
+</div>
+
+<!-- ===== Bank modal ===== -->
+<div class="modal-overlay" id="bank-modal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="bank-modal-title">Добавить банк</h3>
+      <button class="modal-close" id="bank-modal-close" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="lbl" for="bank-name">Название банка</label>
+      <input id="bank-name" type="text" placeholder="Например: Эсхата Банк" autocomplete="off">
+
+      <label class="lbl" for="bank-req">Реквизиты для перевода</label>
+      <textarea id="bank-req" rows="4" placeholder="Номер карты / счёта, получатель…"></textarea>
+
+      <label class="lbl" for="bank-inst">Инструкция по оплате</label>
+      <textarea id="bank-inst" rows="4" placeholder="Как перевести: шаги, комментарий к платежу…"></textarea>
+
+      <label class="chk"><input id="bank-active" type="checkbox" checked> Показывать клиентам</label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="bank-cancel" type="button">Отмена</button>
+      <button class="btn-gold" id="bank-save" type="button">Сохранить изменения</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Customer modal ===== -->
+<div class="modal-overlay" id="customer-modal" hidden>
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3 id="customer-modal-title">Клиент</h3>
+      <button class="modal-close" id="customer-modal-close" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="customer-detail" id="customer-detail"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Review modal ===== -->
+<div class="modal-overlay" id="review-modal" hidden>
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3 id="review-modal-title">Отзыв</h3>
+      <button class="modal-close" id="review-modal-close" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="review-detail" id="review-detail"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Dish edit modal (add / edit) ===== -->
+<div class="modal-overlay" id="dish-edit-modal" hidden>
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3 id="dish-edit-title">Блюдо</h3>
+      <button class="modal-close" id="dish-edit-close" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="de-photo" id="dish-edit-photo" hidden>
+        <img id="dish-edit-photo-img" alt="Фото блюда">
+        <button class="de-photo-remove" id="dish-edit-photo-remove" type="button">Убрать фото</button>
+      </div>
+      <button class="btn-ghost de-photo-pick" id="dish-edit-photo-pick" type="button">Загрузить фото</button>
+      <p class="hint">JPG, PNG или WebP, до 3 МБ. Без фото появится заглушка с первой буквой названия.</p>
+      <input id="dish-edit-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+
+      <div class="field-row">
+        <div>
+          <label class="lbl" for="dish-edit-name">Название</label>
+          <input id="dish-edit-name" type="text" maxlength="120" placeholder="Например: Капучино" autocomplete="off" enterkeyhint="next">
+        </div>
+        <div>
+          <label class="lbl" for="dish-edit-price">Цена</label>
+          <input id="dish-edit-price" type="text" maxlength="32" placeholder="Например: 70 смн" inputmode="decimal" autocomplete="off" enterkeyhint="done">
+        </div>
+      </div>
+
+      <label class="lbl" for="dish-edit-category">Категория</label>
+      <select id="dish-edit-category"></select>
+
+      <label class="chk"><input id="dish-edit-available" type="checkbox" checked> В наличии (показывать в каталоге)</label>
+
+      <details class="de-extra">
+        <summary>Дополнительно: описание и новинка</summary>
+        <div class="de-extra-body">
+          <label class="lbl" for="dish-edit-en">Название латиницей (подзаголовок)</label>
+          <input id="dish-edit-en" type="text" maxlength="160" placeholder="Например: cappuccino">
+
+          <label class="lbl" for="dish-edit-desc">Описание</label>
+          <textarea id="dish-edit-desc" rows="3" maxlength="400" placeholder="Короткое описание блюда (необязательно)"></textarea>
+
+          <div class="de-new">
+            <label class="chk"><input id="dish-new-toggle" type="checkbox"> Показывать значок NEW</label>
+            <label class="lbl" for="dish-new-from">Дата начала публикации</label>
+            <input id="dish-new-from" type="date">
+            <label class="lbl" for="dish-new-days">Срок отображения NEW</label>
+            <select id="dish-new-days">
+              <option value="7">7 дней</option>
+              <option value="14" selected>14 дней</option>
+              <option value="30">30 дней</option>
+              <option value="custom">Свой срок</option>
+            </select>
+            <div id="dish-new-custom-wrap" hidden>
+              <label class="lbl" for="dish-new-custom">Свой срок (дней)</label>
+              <input id="dish-new-custom" type="number" min="1" max="365" step="1" value="14">
+            </div>
+            <div class="dish-new-until" id="dish-new-until"></div>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="dish-edit-cancel" type="button">Отмена</button>
+      <button class="btn-gold" id="dish-edit-save" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Category modal ===== -->
+<div class="modal-overlay" id="category-modal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="category-modal-title">Категория</h3>
+      <button class="modal-close" id="category-modal-close" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="lbl" for="category-title">Название</label>
+      <input id="category-title" type="text" maxlength="80" placeholder="Например: Бар" autocomplete="off">
+      <p class="hint">Латинский идентификатор сгенерируется автоматически из названия.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="category-cancel" type="button">Отмена</button>
+      <button class="btn-gold" id="category-save" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Banner modal ===== -->
+<div class="modal-overlay" id="banner-modal" hidden>
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3 id="banner-modal-title">Добавить баннер</h3>
+      <button class="modal-close" id="banner-modal-close" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="lbl">Фотография</label>
+      <label class="banner-photo-pick" id="banner-photo-pick">
+        <input type="file" id="banner-photo" accept="image/jpeg,image/png,image/webp" hidden>
+        <span id="banner-photo-hint">Загрузить фото (JPG / PNG / WebP, до 5 МБ)</span>
+      </label>
+      <div class="banner-photo-preview" id="banner-photo-preview" hidden>
+        <img id="banner-photo-img" alt="">
+        <button type="button" id="banner-photo-remove" aria-label="Убрать фото">✕</button>
+      </div>
+
+      <label class="lbl" for="banner-title">Заголовок *</label>
+      <input id="banner-title" type="text" maxlength="120" placeholder="Например: Скидка 20% на завтраки" autocomplete="off">
+
+      <label class="lbl" for="banner-desc">Краткое описание</label>
+      <textarea id="banner-desc" rows="2" maxlength="400" placeholder="Короткий текст на баннере"></textarea>
+
+      <label class="lbl" for="banner-btn-text">Текст кнопки</label>
+      <input id="banner-btn-text" type="text" maxlength="40" placeholder="Подробнее" autocomplete="off">
+
+      <label class="lbl" for="banner-action">Действие кнопки</label>
+      <select id="banner-action">
+        <option value="dish">Открыть конкретное блюдо</option>
+        <option value="category">Открыть категорию</option>
+        <option value="promo">Перейти к акции</option>
+      </select>
+
+      <div id="banner-target-wrap">
+        <label class="lbl" for="banner-target">Куда ведёт кнопка</label>
+        <select id="banner-target"></select>
+      </div>
+
+      <div class="banner-date-row">
+        <div>
+          <label class="lbl" for="banner-start">Начало показа</label>
+          <input id="banner-start" type="date">
+        </div>
+        <div>
+          <label class="lbl" for="banner-end">Окончание</label>
+          <input id="banner-end" type="date">
+        </div>
+      </div>
+
+      <label class="lbl" for="banner-sort">Порядок показа</label>
+      <input id="banner-sort" type="number" min="0" step="1" value="0">
+
+      <label class="chk"><input id="banner-active" type="checkbox" checked> Включён (показывать)</label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="banner-cancel" type="button">Отмена</button>
+      <button class="btn-gold" id="banner-save" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Campaign modal ===== -->
+<div class="modal-overlay" id="campaign-modal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="campaign-modal-title">Добавить кампанию</h3>
+      <button class="modal-close" id="campaign-modal-close" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="lbl" for="campaign-name">Название</label>
+      <input id="campaign-name" type="text" maxlength="120" placeholder="Например: Возвращение · 3 дня" autocomplete="off">
+
+      <label class="lbl" for="campaign-days">Срок отсутствия (дней)</label>
+      <input id="campaign-days" type="number" min="0" max="3650" step="1" value="3">
+      <p class="hint">Через сколько дней после последнего завершённого заказа отправлять.</p>
+
+      <label class="lbl" for="campaign-message">Текст сообщения</label>
+      <textarea id="campaign-message" rows="6" maxlength="1000" placeholder="Здравствуйте, {name}!&#10;&#10;Мы будем рады снова видеть вас в Vanilla."></textarea>
+      <p class="hint">Поддерживается {name} — подставится имя клиента.</p>
+
+      <label class="lbl" for="campaign-segment">Сегмент клиентов</label>
+      <select id="campaign-segment">
+        <option value="all">Все клиенты</option>
+        <option value="one">Один заказ (1)</option>
+        <option value="regular">Постоянные (2–4)</option>
+        <option value="vip">VIP (5 и более)</option>
+      </select>
+
+      <label class="lbl" for="campaign-freq">Частота контактов (часов)</label>
+      <input id="campaign-freq" type="number" min="0" max="8760" step="1" value="24">
+      <p class="hint">Минимальный интервал между маркетинговыми сообщениями одному клиенту. 0 — без ограничения.</p>
+
+      <label class="chk"><input id="campaign-active" type="checkbox" checked> Включена (участвует в рассылке)</label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="campaign-cancel" type="button">Отмена</button>
+      <button class="btn-gold" id="campaign-save" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Campaign run result modal ===== -->
+<div class="modal-overlay" id="campaign-run-modal" hidden>
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3 id="campaign-run-title">Результат запуска</h3>
+      <button class="modal-close" id="campaign-run-close" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="campaign-run-result" id="campaign-run-result"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-gold" id="campaign-run-done" type="button">Понятно</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Chat photo overlay (full size) ===== -->
+<div class="chat-photo-overlay" id="chat-photo-overlay" hidden>
+  <button class="cp-close" id="chat-photo-close" type="button" aria-label="Закрыть">✕</button>
+  <img id="chat-photo-img" alt="Фото">
+</div>
+
+<!-- ===== Order edit modal ===== -->
+<div class="modal-overlay" id="order-edit-modal" hidden>
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3 id="order-edit-title">Изменить заказ</h3>
+      <button class="modal-close" id="order-edit-close" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="oe-block">
+        <div class="oe-block-head">Добавить позицию из меню</div>
+        <input id="oe-dish-search" type="search" placeholder="Поиск блюда…">
+        <div class="oe-dishes" id="oe-dishes"></div>
+      </div>
+      <div class="oe-block">
+        <div class="oe-block-head">Комментарий к заказу</div>
+        <textarea id="oe-comment" rows="3" placeholder="Комментарий…"></textarea>
+        <div class="oe-actions">
+          <button class="btn-ghost" id="oe-comment-save" type="button">Сохранить комментарий</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="admin.js?v=36"></script>
+<script>
+/* Адаптация форм к экранной клавиатуре: поднимаем нижний шторок модалки
+   над клавиатурой, чтобы кнопки «Сохранить»/«Отмена» оставались видимыми. */
+(function () {
+  var KEYBOARD_THRESHOLD = 0.2; // считаем клавиатуру открытой, если видимая высота упала >20%
+  function kbInset() {
+    var vv = window.visualViewport;
+    if (!vv || !window.innerHeight) return 0;
+    var delta = window.innerHeight - Math.round(vv.height);
+    return delta > window.innerHeight * KEYBOARD_THRESHOLD ? delta : 0;
+  }
+  function apply() {
+    var inset = kbInset();
+    document.documentElement.style.setProperty('--kb-inset', inset + 'px');
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', apply);
+    window.visualViewport.addEventListener('scroll', apply);
+  }
+  window.addEventListener('resize', apply);
+  apply();
+})();
+</script>
+</body>
+</html>
