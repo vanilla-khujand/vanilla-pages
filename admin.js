@@ -900,6 +900,10 @@
 
   function openChatFromOrder(orderId) {
     if (!orderId) return;
+    // Пожелание владельца: переписка с клиентом идёт в Telegram, а не во встроенном чате сайта.
+    var tg = chatTelegramIdForOrder(orderId);
+    if (tg && openTelegramChatWithUser(tg)) return;
+    // Если у клиента нет Telegram ID — открываем встроенный чат сайта как запасной вариант.
     setSection('messages');
     requestAnimationFrame(function () { openChatThread(orderId); });
   }
@@ -3401,9 +3405,12 @@
     }
   }
 
-  function chatCustomerTelegramId() {
-    var orderId = state.chatOrderId;
+  function chatTelegramIdForOrder(orderId) {
     if (!orderId) return '';
+    // 1) Напрямую из заказа (list-orders отдаёт customer_telegram_id).
+    var o = findOrder(orderId);
+    if (o && o.customer_telegram_id) return String(o.customer_telegram_id);
+    // 2) Через чат-тред и список клиентов.
     var cid = null;
     for (var i = 0; i < state.chatThreads.length; i++) {
       if (state.chatThreads[i].order_id === orderId) { cid = state.chatThreads[i].customer_id; break; }
@@ -3416,19 +3423,43 @@
     return '';
   }
 
+  function chatCustomerTelegramId() {
+    return chatTelegramIdForOrder(state.chatOrderId);
+  }
+
   function updateChatTgButton() {
     var btn = document.getElementById('chat-open-tg');
     if (!btn) return;
     btn.hidden = !chatCustomerTelegramId();
   }
 
-  function chatOpenTelegram() {
-    var id = chatCustomerTelegramId();
-    if (!id) return;
+  function openTelegramChatWithUser(id) {
+    if (!id) return false;
     var url = 'tg://user?id=' + encodeURIComponent(id);
-    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-      window.Telegram.WebApp.openTelegramLink(url);
+    // Внутри Telegram WebView (mini app) — штатный метод.
+    if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+      try {
+        window.Telegram.WebApp.openTelegramLink(url);
+        return true;
+      } catch (e) { /* продолжим через обычный deep link */ }
     }
+    // Обычный браузер / десктоп: открываем tg:// deep link (Telegram Desktop / мобильный Telegram).
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function chatOpenTelegram() {
+    openTelegramChatWithUser(chatCustomerTelegramId());
   }
 
   function chatMergeServer(incoming) {
