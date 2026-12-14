@@ -1572,7 +1572,7 @@
     if (!ref) return '';
     if (String(ref).indexOf('data:') === 0) return ref;
     if (/^https?:\/\//.test(ref)) return ref;
-    return 'https://urunoviskandar47-jpg.github.io/vanilla-delivery/photos/' + ref;
+    return 'https://urunoviskandar47-jpg.github.io/vanilla-pages/photos/' + ref;
   }
   // Плоский список блюд с категориями (не меняем ID и не создаём копий — только ссылки).
   function flatMenu() {
